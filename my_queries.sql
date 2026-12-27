@@ -217,3 +217,52 @@ JOIN riders r
 WHERE o.status = 'DELIVERED'
 GROUP BY r.rider_id, r.name
 ORDER BY r.rider_id;
+
+
+-- Exercise 6: AI-Assisted SQL Query Generation
+
+-- AI-1: Average delivery time per restaurant city
+SELECT
+    r.city,
+    ROUND(AVG(o.delivery_minutes), 1) AS avg_delivery_minutes
+FROM orders o
+JOIN restaurants r
+    ON o.restaurant_id = r.restaurant_id
+WHERE o.status = 'DELIVERED'
+GROUP BY r.city
+ORDER BY r.city;
+
+
+-- AI-2: Top 3 customers by total spend on delivered orders
+SELECT
+    c.customer_id,
+    c.name,
+    SUM(ot.order_amount) AS total_spend
+FROM customers c
+JOIN order_totals ot
+    ON c.customer_id = ot.customer_id
+WHERE ot.status = 'DELIVERED'
+GROUP BY c.customer_id, c.name
+ORDER BY total_spend DESC
+LIMIT 3;
+
+
+-- AI-3: Percentage of delivered orders receiving a rating
+SELECT
+    payment_mode,
+    ROUND(
+        COUNT(*) FILTER (WHERE customer_rating IS NOT NULL) * 100.0
+        / COUNT(*),
+        1
+    ) AS rated_order_percentage
+FROM orders
+WHERE status = 'DELIVERED'
+GROUP BY payment_mode
+ORDER BY payment_mode;
+
+SELECT
+    CORR(delivery_minutes, customer_rating) AS correlation
+FROM orders
+WHERE status = 'DELIVERED'
+  AND delivery_minutes IS NOT NULL
+  AND customer_rating IS NOT NULL;
